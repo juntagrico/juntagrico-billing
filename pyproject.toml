@@ -13,6 +13,7 @@ license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = [
     "juntagrico>=2.0.0",
+    "lxml>=6.0.0",
     "python-stdnum>=1.16",
     "qrbill>=1.1.0",
     "requests>=2.31.0",
