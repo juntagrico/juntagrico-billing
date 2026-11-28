@@ -72,11 +72,16 @@ You need to create this settings object once in django admin.
   ![grafik](https://user-images.githubusercontent.com/3380098/110239635-419b4600-7f48-11eb-8fb7-afed31983a2d.png)
 - Add a new Settings object
   
-  ![grafik](https://user-images.githubusercontent.com/3380098/110239725-b79fad00-7f48-11eb-9bb6-badecc6af93e.png)
+  <img width="607" height="341" alt="image" src="https://github.com/user-attachments/assets/4d04be43-8828-4357-8167-ec222a6cefa0" />
+
   
 - You need to specify a debtors account, just specify any digit code (e.g. `1100`)
+- If needed, specify a surcharge account. Surcharges may be added by optional apps like `juntagrico-contribution` to a subscription. When created by `juntagrico-contribution` this would be an income account used for subscription.
 - A default paymenttype is mandatory too. You may create one directly from the settings dialog:
   ![grafik](https://user-images.githubusercontent.com/3380098/110239772-f9c8ee80-7f48-11eb-8866-7844d234e971.png)
+- The paymenttype for balancing bills must be specified too. It is used for bookings representing the difference to the normal amount when overpaying a bill.
+- VAT number (optional), used to show the vat number on PDF bills.
+- VAT percent (mandatory), may be 0 if no vat is applicable.
 - Save your settings object. There must be only one settings object.
 
 ## Create a business year
@@ -142,5 +147,13 @@ You need to specify a description and a booking account for the custom item type
 You may then add custom item types on a bill in the django admin view of the bill:
 ![grafik](https://user-images.githubusercontent.com/3380098/110240939-8c1fc100-7f4e-11eb-8e62-45393ddd1600.png)
 
-## Bookkeeping Export
-TBD
+## Bookings Export
+The bookings that are derived from bills and payments can be exported into an accounting package.
+The accounting export page features a date range that filters the bookings to be exported.
+There are 2 ways to export bookings:
+### Download Excel
+Downloads an excel sheet containing all bookings. This may serve as base for importing into an accounting software.
+### Export to Bexio
+Writes the bookings via API into the Bexio (https://bexio.com) accounting package. 
+Identification of the Bexio account and authorisation is provided by an authentication token (a long text string) that needs to be pasted in the corresponding field. Such a token may be generated via the Bexio developer page at https://developer.bexio.com. 
+The export performs a synchronisation between juntagrico bookings and manual bookings in Bexio. Export may be started multiple times for the same period, only the differences are written to the API. Depending on the number of existing manual bookings in Bexio, the export action may take quite a long time.
