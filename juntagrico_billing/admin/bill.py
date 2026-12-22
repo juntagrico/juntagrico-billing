@@ -80,7 +80,9 @@ class BillAdmin(BaseAdmin):
         'id', 'business_year', 'member', 'bill_date', 'item_kinds',
         'amount_f', 'amount_open_f', 'paid', 'published', 'user_bill_link']
     list_filter = ['paid', 'published', 'notification_sent', 'business_year', OpenAmountFilter]
-    readonly_fields = ['vat_rate', 'vat_amount', 'amount_paid', 'amount_open']
+    # the amount is always the sum of the bill items (see lifecycle.billitem), so it is only displayed
+    exclude = ['amount']
+    readonly_fields = ['amount_f', 'vat_rate', 'vat_amount', 'amount_paid', 'amount_open']
     inlines = [BillItemInline, PaymentInline, ]
     actions = [
         do_recalc_bill, do_publish_bills, set_notification_sent,
