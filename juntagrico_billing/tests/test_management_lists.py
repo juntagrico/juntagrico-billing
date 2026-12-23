@@ -103,6 +103,26 @@ class ManagementListTests(BillingTestCase):
         response = self.client.get(reverse('admin:juntagrico_billing_bill_change', args=[self.bill1.id]))
         self.assertContains(response, 'action="' + reverse('jb:bill-recalc', args=[self.bill1.id]) + '"')
 
+    def test_bill_amount_is_sum_of_items(self):
+        url = reverse('admin:juntagrico_billing_bill_change', args=[self.bill1.id])
+        item = self.bill1.items.get()
+        data = {
+            'business_year': self.bill1.business_year_id, 'member': self.bill1.member_id,
+            'bill_date': '2024-10-01', 'booking_date': '2024-10-01', 'amount': '5000',
+            'items-TOTAL_FORMS': 1, 'items-INITIAL_FORMS': 1,
+            'items-0-id': item.id, 'items-0-bill': self.bill1.id,
+            'items-0-custom_item_type': self.item_type1.id, 'items-0-amount': item.amount,
+            'payments-TOTAL_FORMS': 0, 'payments-INITIAL_FORMS': 0,
+        }
+        # the amount can't be set directly
+        self.assertPost(url, data, 302, member=self.admin)
+        self.bill1.refresh_from_db()
+        self.assertEqual(self.bill1.amount, 1200)
+        # it follows the items
+        self.assertPost(url, {**data, 'items-0-amount': '1500'}, 302, member=self.admin)
+        self.bill1.refresh_from_db()
+        self.assertEqual(self.bill1.amount, 1500)
+
     def test_accounting_summary(self):
         self.assertGet(reverse('jb:accounting-summary'), 302)
         self.assertGet(reverse('jb:accounting-summary'), member=self.admin)
